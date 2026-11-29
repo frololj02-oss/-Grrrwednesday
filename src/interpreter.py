@@ -1,5 +1,6 @@
 import argparse
 import csv
+import math
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -12,6 +13,7 @@ from uvm_spec import (
     MASK_C_REG,
     OP_LOAD_CONST,
     OP_READ_MEM,
+    OP_SQRT,
     OP_WRITE_MEM,
     OPCODE_SIZES,
     REGISTER_COUNT,
@@ -56,6 +58,9 @@ class UvmInterpreter:
         elif opcode == OP_WRITE_MEM:
             addr = self.registers[reg_b]
             self.data_memory[addr] = self.registers[val_c]
+        elif opcode == OP_SQRT:
+            addr = self.registers[reg_b]
+            self.data_memory[addr] = math.isqrt(self.data_memory[val_c])
 
     def run(self, code_memory: bytes) -> None:
         pc = INITIAL_PC
