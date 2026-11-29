@@ -1,4 +1,3 @@
-
 import argparse
 import re
 from pathlib import Path
@@ -30,7 +29,6 @@ PATTERNS: List[Tuple[str, int]] = [
 
 
 def parse_line(line: str) -> Instruction:
-    """Parse a single algebraic assembly line into intermediate dict."""
     cleaned = line.strip()
     for pattern, opcode in PATTERNS:
         match = re.match(pattern, cleaned)
@@ -44,7 +42,6 @@ def parse_line(line: str) -> Instruction:
 
 
 def parse_program(source: str) -> List[Instruction]:
-    """Parse full assembly text into a list of instructions."""
     instructions: List[Instruction] = []
     for raw_line in source.splitlines():
         stripped = raw_line.strip()
@@ -54,7 +51,6 @@ def parse_program(source: str) -> List[Instruction]:
 
 
 def encode_instruction(inst: Instruction) -> bytes:
-    """Encode one intermediate instruction into little-endian bytes."""
     opcode = inst["A"]
     reg_b = inst["B"] & MASK_B
     val_c = inst["C"]
@@ -70,19 +66,16 @@ def encode_instruction(inst: Instruction) -> bytes:
 
 
 def assemble(source: str) -> Tuple[List[Instruction], List[bytes]]:
-    """Translate assembly text into IR and encoded byte chunks."""
     ir_list = parse_program(source)
     encoded = [encode_instruction(inst) for inst in ir_list]
     return ir_list, encoded
 
 
 def format_bytes(chunk: bytes) -> str:
-    """Format byte sequence as comma-separated hex values."""
     return ", ".join(f"0x{byte:02X}" for byte in chunk)
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Create CLI argument parser for the assembler."""
     parser = argparse.ArgumentParser(description="UVM Variant 33 Assembler")
     parser.add_argument("source", type=Path, help="Input assembly file")
     parser.add_argument("output", type=Path, help="Output binary file")
@@ -95,7 +88,6 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
-    """Run assembler CLI."""
     args = build_parser().parse_args()
     source_text = args.source.read_text(encoding="utf-8")
     _, chunks = assemble(source_text)
